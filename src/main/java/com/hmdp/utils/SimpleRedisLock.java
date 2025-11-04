@@ -1,5 +1,6 @@
 package com.hmdp.utils;
 
+import cn.hutool.core.lang.UUID;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
 import java.util.concurrent.TimeUnit;
@@ -14,15 +15,25 @@ public class SimpleRedisLock implements ILock{
     }
 
     private static final String key_prefix = "lock:";
+    private static final String ID_PREFIX = UUID.randomUUID().toString(true)+"-";
     @Override
     public boolean tryLock(long timeoutSec) {
-        long threadId = Thread.currentThread().getId();
+        // 获取线程标示
+        String threadId = ID_PREFIX+Thread.currentThread().getId();
         Boolean result = stringRedisTemplate.opsForValue().setIfAbsent(key_prefix + name, threadId + "", timeoutSec, TimeUnit.SECONDS);
         return Boolean.TRUE.equals(result);
     }
 
     @Override
     public void unlock() {
-        stringRedisTemplate.delete(key_prefix + name);
+        // 获取线程标示
+        String threadId = ID_PREFIX+Thread.currentThread().getId();
+        // 获取锁中的标示
+        String id = stringRedisTemplate.opsForValue().get(key_prefix + name);
+        // 判断标示是否一致
+        if (id.equals(threadId)) {
+            // 释放锁
+            stringRedisTemplate.delete(key_prefix + name);
+        }
     }
 }
