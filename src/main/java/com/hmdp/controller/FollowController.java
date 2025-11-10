@@ -4,11 +4,7 @@ package com.hmdp.controller;
 import com.hmdp.dto.Result;
 import com.hmdp.service.IFollowService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * <p>
@@ -29,8 +25,13 @@ public class FollowController {
         return followService.follow(followUserId,isFollow);
     }
     //是否关注
-    @PutMapping("/or/not/{id}")
+    @GetMapping("/or/not/{id}")
     public Result isFollow(@PathVariable("id") Long followUserId){
         return followService.isFollow(followUserId);
+    }
+    //共同关注
+    @GetMapping("/common/{id}")
+    public Result followCommons(@PathVariable("id") Long followUserId){
+        return followService.followCommons(followUserId);
     }
 }
