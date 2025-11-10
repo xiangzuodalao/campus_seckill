@@ -117,7 +117,7 @@ public class VoucherOrderServiceImpl extends ServiceImpl<VoucherOrderMapper, Vou
     private void handleVoucherOrder(VoucherOrder voucherOrder) {
         proxy.createVoucherOrder(voucherOrder);
     }
-    private Result seckillVoucher(Long voucherId) {
+    public Result seckillVoucher(Long voucherId) {
         Long userId = UserHolder.getUser().getId();
         long orderId = redisWorker.nextId("order");
         Long result = stringRedisTemplate.execute(
