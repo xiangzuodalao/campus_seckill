@@ -1,0 +1,15 @@
+.git
+.gitignore
+.idea
+.vscode
+.settings
+.classpath
+.project
+target
+*.iml
+*.log
+Dockerfile
+docker-compose.yml
+docker
+nginx-1.18.0
+README.md

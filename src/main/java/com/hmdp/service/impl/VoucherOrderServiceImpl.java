@@ -133,13 +133,12 @@ public class VoucherOrderServiceImpl extends ServiceImpl<VoucherOrderMapper, Vou
         voucherOrder.setId(orderId);
         voucherOrder.setUserId(userId);
         voucherOrder.setVoucherId(voucherId);
-        orderTasks.add(voucherOrder);
         proxy = (IVoucherOrderService) AopContext.currentProxy();
-        return Result.ok(voucherOrder);
+        orderTasks.add(voucherOrder);
+        return Result.ok(orderId);
     }
     @Transactional
     public void createVoucherOrder(VoucherOrder voucherOrder) {
-        Long userId = UserHolder.getUser().getId();
         //5.扣减库存
         boolean success = seckillVoucherService.update()
                 .setSql("stock = stock - 1") // 使用SQL表达式确保原子性

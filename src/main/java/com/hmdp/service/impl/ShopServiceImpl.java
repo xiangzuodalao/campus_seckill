@@ -12,6 +12,7 @@ import com.hmdp.mapper.ShopMapper;
 import com.hmdp.service.IShopService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hmdp.utils.RedisConstants;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
@@ -19,7 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 
+import javax.annotation.PostConstruct;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -34,6 +37,7 @@ import static com.hmdp.utils.RedisConstants.*;
  * @author 虎哥
  * @since 2021-12-22
  */
+@Slf4j
 @Service
 public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IShopService {
     @Resource
@@ -46,6 +50,9 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
         //Shop shop=queryWithMutex(id);
         //使用逻辑过期解决缓存击穿
         Shop shop = queryWithLogicalExpire(id);
+        if (shop == null) {
+            return Result.fail("店铺不存在");
+        }
         //返回
         return Result.ok(shop);
     }
@@ -142,8 +149,20 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
         String json = stringRedisTemplate.opsForValue().get(key);
         // 2.判断是否存在
         if (StrUtil.isBlank(json)) {
-            // 3.存在，直接返回
-            return null;
+            // 命中空值标记，防止缓存穿透
+            if (json != null) {
+                return null;
+            }
+            // 查询数据库
+            Shop shop = getById(id);
+            if (shop == null) {
+                // 写空值防缓存穿透
+                stringRedisTemplate.opsForValue().set(key, "", CACHE_NULL_TTL, TimeUnit.MINUTES);
+                return null;
+            }
+            // 写入 Redis 并返回
+            saveShop2Redis(id, CACHE_SHOP_TTL);
+            return shop;
         }
         // 4.命中，需要先把json反序列化为对象
         RedisData redisData = JSONUtil.toBean(json, RedisData.class);
@@ -212,6 +231,27 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
         //写入Redis
         stringRedisTemplate.opsForValue().set(CACHE_SHOP_KEY+id,JSONUtil.toJsonStr(redisData));
     }
+
+    @PostConstruct
+    public void preheatShopCache() {
+        CACHE_REBUILD_EXECUTOR.submit(() -> {
+            log.info("开始 Redis 缓存预热...");
+            try {
+                List<Shop> shopList = list();
+                if (shopList == null || shopList.isEmpty()) {
+                    log.warn("数据库中无店铺数据，跳过预热");
+                    return;
+                }
+                for (Shop shop : shopList) {
+                    saveShop2Redis(shop.getId(), CACHE_SHOP_TTL);
+                }
+                log.info("Redis 缓存预热完成，共加载 {} 条店铺", shopList.size());
+            } catch (Exception e) {
+                log.error("Redis 缓存预热异常", e);
+            }
+        });
+    }
+
     private boolean tryLock(String key){
         Boolean flag = stringRedisTemplate.opsForValue().setIfAbsent(key, "1", 10, TimeUnit.SECONDS);
         return BooleanUtil.isTrue(flag);
