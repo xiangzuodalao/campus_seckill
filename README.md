@@ -1,6 +1,6 @@
 # 黑马点评 (hmdp)
 
-基于 Spring Boot + Redis 的点评类应用，涵盖商户查询、优惠券秒杀、好友关注、博客发布等功能。
+基于 Spring Boot + Redis + RabbitMQ 的点评类应用，涵盖商户查询、优惠券秒杀、好友关注、博客发布等功能。
 
 ## 技术栈
 
@@ -10,7 +10,7 @@
 | MyBatis-Plus | 3.4.3 |
 | Redis | 6.2 |
 | MySQL | 5.7 |
-| Nginx | 1.18 |
+| RabbitMQ | 3.12 |
 | Redisson | 3.17.1 |
 | Hutool | 5.7 |
 
@@ -20,7 +20,7 @@
 
 - **商户查询** — 按类型/名称搜索、详情页、缓存加速（逻辑过期 + 互斥锁防击穿）
 - **用户登录** — 手机号 + 验证码登录，基于 Redis token 的会话管理
-- **优惠券秒杀** — 库存预扣 + Redis 异步下单
+- **优惠券秒杀** — Lua 脚本原子校验 + RabbitMQ 异步下单
 - **好友关注** — 关注/取关、共同关注、滚动分页收件箱
 - **博客** — 发布、点赞、关注流推送、热度排行
 - **签到** — Redis BitMap 签到统计
@@ -44,6 +44,7 @@ docker compose up -d --build
 | `hmdp-app` | Spring Boot 应用 | 8081 |
 | `hmdp-mysql` | MySQL 5.7 | 3306 |
 | `hmdp-redis` | Redis 6.2 | 6379 |
+| `hmdp-rabbitmq` | RabbitMQ 3.12 (含管理后台) | 5672, 15672 |
 
 MySQL 首次启动会自动执行 `src/main/resources/db/hmdp.sql` 初始化表结构和数据。初始化脚本仅在数据卷为空时执行，如需重新导入，先删除数据卷：
 
@@ -74,6 +75,10 @@ docker compose up -d --build         # 修改代码后重建并启动
 | `MYSQL_PASSWORD` | 123456 | 数据库密码 |
 | `REDIS_HOST` | redis | Redis 地址 |
 | `REDIS_PORT` | 6379 | Redis 端口 |
+| `RABBITMQ_HOST` | rabbitmq | RabbitMQ 地址 |
+| `RABBITMQ_PORT` | 5672 | RabbitMQ 端口 |
+| `RABBITMQ_USER` | hmdp | RabbitMQ 用户名 |
+| `RABBITMQ_PASSWORD` | 123456 | RabbitMQ 密码 |
 | `IMAGE_UPLOAD_DIR` | /app/data/imgs | 图片上传目录 |
 
 ## 本地开发
@@ -94,11 +99,12 @@ MYSQL_HOST=127.0.0.1 REDIS_HOST=127.0.0.1 mvn spring-boot:run
 
 ```
 src/main/java/com/hmdp/
-├── config/          # Spring 配置（MVC 拦截器、Redisson 等）
+├── config/          # Spring 配置（MVC 拦截器、Redisson、RabbitMQ 等）
 ├── controller/      # 控制器层
 ├── dto/             # 数据传输对象
 ├── entity/          # 实体类
 ├── mapper/          # MyBatis-Plus Mapper
+├── mq/              # RabbitMQ 消费者
 ├── service/         # 服务接口与实现
 └── utils/           # 工具类（Redis 锁、常量、拦截器等）
 ```
