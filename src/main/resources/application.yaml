@@ -17,6 +17,15 @@ spring:
         max-idle: 10
         min-idle: 1
         time-between-eviction-runs: 10s
+  rabbitmq:
+    host: ${RABBITMQ_HOST:127.0.0.1}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:hmdp}
+    password: ${RABBITMQ_PASSWORD:123456}
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 50
   jackson:
     default-property-inclusion: non_null # JSON处理时忽略非空字段
 hm-dianping:

@@ -20,6 +20,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
+      rabbitmq:
+        condition: service_started
     environment:
       SERVER_PORT: 8081
       MYSQL_HOST: mysql
@@ -29,6 +31,10 @@ services:
       MYSQL_PASSWORD: 123456
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: hmdp
+      RABBITMQ_PASSWORD: 123456
       IMAGE_UPLOAD_DIR: /app/data/imgs
     ports:
       - "8081:8081"
@@ -70,7 +76,21 @@ services:
       - hmdp_redis_data:/data
     restart: unless-stopped
 
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: hmdp-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: hmdp
+      RABBITMQ_DEFAULT_PASS: 123456
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - hmdp_rabbitmq_data:/var/lib/rabbitmq
+    restart: unless-stopped
+
 volumes:
   hmdp_mysql_data:
   hmdp_redis_data:
+  hmdp_rabbitmq_data:
   hmdp_uploads:
