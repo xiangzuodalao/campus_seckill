@@ -213,7 +213,7 @@ public class VoucherOrderServiceImpl extends ServiceImpl<VoucherOrderMapper, Vou
     }
 
     @Transactional
-    public void createVoucherOrder(VoucherOrder voucherOrder) {
+    public boolean createVoucherOrder(VoucherOrder voucherOrder) {
         //5.扣减库存
         boolean success = seckillVoucherService.update()
                 .setSql("stock = stock - 1") // 使用SQL表达式确保原子性
@@ -221,9 +221,10 @@ public class VoucherOrderServiceImpl extends ServiceImpl<VoucherOrderMapper, Vou
                 .gt("stock", 0) // 确保库存大于0才能扣减
                 .update();
         if (!success) {
-            return;
+            return false;
         }
         save(voucherOrder);
+        return true;
     }
 
     private static class PendingSeckillOrder {

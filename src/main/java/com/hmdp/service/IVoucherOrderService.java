@@ -14,5 +14,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IVoucherOrderService extends IService<VoucherOrder> {
 
-    void createVoucherOrder(VoucherOrder voucherId);
+    boolean createVoucherOrder(VoucherOrder voucherOrder);
 }
