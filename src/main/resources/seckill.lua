@@ -5,14 +5,29 @@ local voucherId = ARGV[1]
 local userId = ARGV[2]
 -- 1.3.订单id
 local orderId = ARGV[3]
+-- 1.4.当前时间戳
+local now = tonumber(ARGV[4])
 
 -- 2.数据key
 -- 2.1.库存key
 local stockKey = 'seckill:stock:' .. voucherId
 -- 2.2.订单key
 local orderKey = 'seckill:order:' .. voucherId
+-- 2.3.开始时间key
+local beginKey = 'seckill:begin:' .. voucherId
+-- 2.4.结束时间key
+local endKey = 'seckill:end:' .. voucherId
 
 -- 3.脚本业务
+-- 3.1.判断秒杀时间窗口
+local beginTime = redis.call('get', beginKey)
+if(beginTime and now < tonumber(beginTime)) then
+    return 3
+end
+local endTime = redis.call('get', endKey)
+if(endTime and now > tonumber(endTime)) then
+    return 4
+end
 -- 3.1.判断库存是否充足 get stockKey
 local stock = redis.call('get', stockKey)
 if(not stock or tonumber(stock) <= 0) then
@@ -28,6 +43,4 @@ end
 redis.call('incrby', stockKey, -1)
 -- 3.5.下单（保存用户）sadd orderKey userId
 redis.call('sadd', orderKey, userId)
--- 3.6.发送消息到队列中， XADD stream.orders * k1 v1 k2 v2 ...
-redis.call('xadd', 'stream.orders', '*', 'userId', userId, 'voucherId', voucherId, 'id', orderId)
 return 0

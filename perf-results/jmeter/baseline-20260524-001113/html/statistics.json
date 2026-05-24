@@ -1,0 +1,34 @@
+{
+  "POST /voucher-order/seckill/2" : {
+    "transaction" : "POST /voucher-order/seckill/2",
+    "sampleCount" : 120,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 390.15000000000015,
+    "medianResTime" : 382.0,
+    "minResTime" : 138.0,
+    "maxResTime" : 607.0,
+    "pct1ResTime" : 551.8,
+    "pct2ResTime" : 582.0999999999998,
+    "pct3ResTime" : 606.16,
+    "throughput" : 196.72131147540983,
+    "receivedKBytesPerSec" : 41.30379098360656,
+    "sentKBytesPerSec" : 51.677766393442624
+  },
+  "Total" : {
+    "transaction" : "Total",
+    "sampleCount" : 120,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 390.15000000000015,
+    "medianResTime" : 382.0,
+    "minResTime" : 138.0,
+    "maxResTime" : 607.0,
+    "pct1ResTime" : 551.8,
+    "pct2ResTime" : 582.0999999999998,
+    "pct3ResTime" : 606.16,
+    "throughput" : 196.72131147540983,
+    "receivedKBytesPerSec" : 41.30379098360656,
+    "sentKBytesPerSec" : 51.677766393442624
+  }
+}

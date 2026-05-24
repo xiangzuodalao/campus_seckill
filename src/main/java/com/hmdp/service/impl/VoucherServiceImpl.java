@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.time.ZoneId;
 import java.util.List;
 
 /**
@@ -54,5 +55,11 @@ public class VoucherServiceImpl extends ServiceImpl<VoucherMapper, Voucher> impl
         seckillVoucherService.save(seckillVoucher);
         //保存秒杀信息到redis中
         stringRedisTemplate.opsForValue().set(RedisConstants.SECKILL_STOCK_KEY+voucher.getId(), voucher.getStock().toString());
+        stringRedisTemplate.opsForValue().set(RedisConstants.SECKILL_BEGIN_KEY + voucher.getId(), String.valueOf(toMillis(voucher.getBeginTime())));
+        stringRedisTemplate.opsForValue().set(RedisConstants.SECKILL_END_KEY + voucher.getId(), String.valueOf(toMillis(voucher.getEndTime())));
+    }
+
+    private long toMillis(java.time.LocalDateTime time) {
+        return time.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
     }
 }
