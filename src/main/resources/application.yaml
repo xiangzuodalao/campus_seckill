@@ -35,6 +35,8 @@ spring:
 hm-dianping:
   upload:
     image-dir: ${IMAGE_UPLOAD_DIR:/app/data/imgs}
+  ai:
+    agent-url: ${AI_AGENT_URL:http://127.0.0.1:8000}
 mybatis-plus:
   type-aliases-package: com.hmdp.entity # 别名扫描包
 logging:

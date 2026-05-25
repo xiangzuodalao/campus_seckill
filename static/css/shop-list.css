@@ -1,5 +1,5 @@
 
-.header,.sort-bar,.shop-list {
+.header,.sort-bar,.shop-list,.ai-search-box {
     background-color: #fff;
 }
 #app{
@@ -48,9 +48,84 @@
     font-size: 12px;
 }
 .shop-list{
-    height: 87%;
+    height: calc(87% - 108px);
+    min-height: 52%;
     background-color: #f1f1f1;
     overflow-y: auto;
+}
+.ai-search-box {
+    padding: 8px 10px;
+    margin-bottom: 5px;
+}
+.ai-search-input {
+    display: flex;
+    align-items: center;
+    height: 34px;
+    background-color: #f6f6f6;
+    border-radius: 17px;
+    padding: 0 8px;
+}
+.ai-search-input i {
+    color: #ff6633;
+    font-size: 16px;
+}
+.ai-search-input input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background-color: transparent;
+    margin: 0 8px;
+    font-size: 12px;
+}
+.ai-search-input input:focus {
+    outline: none;
+}
+.ai-search-input button {
+    border: 0;
+    background-color: #ff6633;
+    color: #fff;
+    border-radius: 13px;
+    line-height: 26px;
+    padding: 0 10px;
+    font-size: 12px;
+}
+.ai-search-input button:disabled {
+    background-color: #c8c9cc;
+}
+.ai-search-result {
+    margin-top: 8px;
+}
+.ai-reason {
+    color: #6f6f71;
+    line-height: 18px;
+    font-size: 12px;
+}
+.ai-shop-row {
+    display: flex;
+    overflow-x: auto;
+    padding-top: 6px;
+}
+.ai-shop-card {
+    flex: 0 0 150px;
+    border: 1px solid #f1d7ce;
+    border-radius: 5px;
+    padding: 6px;
+    margin-right: 6px;
+    background-color: #fff8f5;
+}
+.ai-shop-name {
+    font-weight: bold;
+    font-size: 12px;
+    line-height: 18px;
+    height: 18px;
+    overflow: hidden;
+}
+.ai-shop-meta {
+    color: #82848a;
+    font-size: 11px;
+    line-height: 18px;
+    height: 18px;
+    overflow: hidden;
 }
 .shop-box {
     display: flex;

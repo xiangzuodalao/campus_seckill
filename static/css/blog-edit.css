@@ -93,6 +93,61 @@ textarea::placeholder {
     height: 310px;
     border: 0;
 }
+.ai-draft-box {
+    padding: 10px 15px;
+    border-top: 1px solid #f0f0f0;
+}
+.ai-draft-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.ai-draft-head span {
+    font-size: 14px;
+    font-weight: bold;
+}
+.ai-draft-head button {
+    border: 0;
+    color: #fff;
+    background-color: #F63;
+    border-radius: 14px;
+    line-height: 28px;
+    padding: 0 12px;
+}
+.ai-draft-head button:disabled {
+    background-color: #c8c9cc;
+}
+.ai-draft-input {
+    display: flex;
+    align-items: center;
+    background-color: #f6f6f6;
+    border-radius: 18px;
+    line-height: 34px;
+    padding: 0 10px;
+}
+.ai-draft-input i {
+    color: #ff6633;
+}
+.ai-draft-input input {
+    width: 100%;
+    border: 0;
+    background-color: transparent;
+    margin-left: 8px;
+}
+.ai-tags {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.ai-tags span {
+    color: #6f3a28;
+    background-color: #fff3ee;
+    border-radius: 4px;
+    line-height: 22px;
+    padding: 0 7px;
+}
 .blog-shop {
     color: #82848a;
     padding: 15px;

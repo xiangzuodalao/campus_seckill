@@ -46,6 +46,22 @@
       评分 <i class="el-icon-arrow-down el-icon--right"></i>
     </div>
   </div>
+  <div class="ai-search-box">
+    <div class="ai-search-input">
+      <i class="el-icon-search"></i>
+      <input v-model="aiQuery" @keyup.enter="searchByAi" type="text" placeholder="试试 AI 找店：情侣约会 人均150 日料">
+      <button @click="searchByAi" :disabled="aiLoading">{{aiLoading ? '寻找中' : 'AI找店'}}</button>
+    </div>
+    <div class="ai-search-result" v-if="aiReason || aiShops.length">
+      <div class="ai-reason">{{aiReason}}</div>
+      <div class="ai-shop-row">
+        <div class="ai-shop-card" v-for="s in aiShops" :key="s.id" @click="toDetail(s.id)">
+          <div class="ai-shop-name">{{s.name}}</div>
+          <div class="ai-shop-meta">{{s.area}} · ￥{{s.avgPrice}}/人 · {{(s.score / 10).toFixed(1)}}分</div>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="shop-list" @scroll="onScroll">
     <div class="shop-box" v-for="s in shops" :key="s.id" @click="toDetail(s.id)">
       <div class="shop-img"><img :src="s.images" alt=""></div>
@@ -87,6 +103,10 @@
       types: [], // 类型列表
       shops: [], // 商店列表
       typeName: "",
+      aiQuery: "",
+      aiLoading: false,
+      aiReason: "",
+      aiShops: [],
       params:{
         typeId: 0,
         current: 1,
@@ -130,6 +150,24 @@
             console.log(err);
             this.$message.error(err)
           })
+      },
+      searchByAi() {
+        const query = this.aiQuery && this.aiQuery.trim();
+        if (!query) {
+          this.$message.warning("请输入找店需求");
+          return;
+        }
+        this.aiLoading = true;
+        axios.post("/ai/search", {query}, {timeout: 25000})
+          .then(({data}) => {
+            this.aiReason = data.reason || "";
+            this.aiShops = data.shops || [];
+          })
+          .catch(err => {
+            console.log(err);
+            this.$message.error(err);
+          })
+          .finally(() => this.aiLoading = false)
       },
       handleCommand(t) {
         location.href = "/shop-list.html?type="+t.id+"&name="+t.name;

@@ -31,3 +31,13 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Local secrets ###
+.env
+.env.*
+
+### Runtime artifacts ###
+*.log
+perf-results/
+__pycache__/
+*.py[cod]

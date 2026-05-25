@@ -58,8 +58,8 @@
   <div class="content">
     <el-tabs v-model="activeName" @tab-click="handleClick">
       <el-tab-pane label="笔记" name="1">
-        <div v-for="b in blogs" :key="b.id" class="blog-item">
-          <div class="blog-img"><img :src="b.images.split(',')[0]" alt=""></div>
+        <div v-for="b in blogs" :key="b.id" class="blog-item" @click="toBlogDetail(b)">
+          <div class="blog-img"><img :src="firstBlogImage(b)" alt=""></div>
           <div class="blog-info">
             <div class="blog-title">{{b.title}}</div>
             <div class="blog-liked"><img src="/imgs/thumbup.png" alt=""> {{b.liked}}</div>
@@ -218,6 +218,13 @@
             this.$message.error
             b.liked++;
           })
+      },
+      firstBlogImage(b) {
+        let images = b.images ? b.images.split(",").filter(Boolean) : [];
+        return images[0] || "/imgs/blogs/blog1.jpg";
+      },
+      toBlogDetail(b) {
+        location.href = "/blog-detail.html?id=" + b.id;
       },
       onScroll(e) {
         let scrollTop = e.target.scrollTop;

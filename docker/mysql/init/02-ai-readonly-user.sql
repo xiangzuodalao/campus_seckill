@@ -1,0 +1,3 @@
+CREATE USER IF NOT EXISTS 'hmdp_ai_ro'@'%' IDENTIFIED BY '123456';
+GRANT SELECT ON hmdp.* TO 'hmdp_ai_ro'@'%';
+FLUSH PRIVILEGES;

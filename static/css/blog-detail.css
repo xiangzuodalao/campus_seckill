@@ -55,6 +55,21 @@
     height: 85%;
     width: 100%;
 }
+.blog-no-image {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    box-sizing: border-box;
+    background: #f7f7f7;
+    color: #555;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    line-height: 1.5;
+}
 .blog-info-box.indicator{
     position: absolute;
     right: 3vw;

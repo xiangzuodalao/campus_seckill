@@ -86,6 +86,29 @@
     </div>
   </div>
   <div class="shop-divider"></div>
+  <div class="ai-summary-box" v-if="aiSummaryLoading || aiSummary.summary">
+    <div class="ai-summary-head">
+      <div>AI 探店综述</div>
+      <span>基于探店笔记生成</span>
+    </div>
+    <div v-if="aiSummaryLoading" class="ai-summary-empty">正在整理探店内容...</div>
+    <div v-else>
+      <div class="ai-summary-section" v-if="aiSummary.pros && aiSummary.pros.length">
+        <span>亮点</span>
+        <div class="ai-summary-tags">
+          <div v-for="p in aiSummary.pros" :key="p">{{p}}</div>
+        </div>
+      </div>
+      <div class="ai-summary-section" v-if="aiSummary.cons && aiSummary.cons.length">
+        <span>提醒</span>
+        <div class="ai-summary-tags">
+          <div v-for="c in aiSummary.cons" :key="c">{{c}}</div>
+        </div>
+      </div>
+      <div class="ai-summary-text">{{aiSummary.summary}}</div>
+    </div>
+  </div>
+  <div class="shop-divider"></div>
   <div class="shop-comments">
     <div class="comments-head">
       <div>网友评价 <span>（119）</span></div>
@@ -150,7 +173,9 @@
     data: {
       util,
       shop: {},
-      vouchers: []
+      vouchers: [],
+      aiSummary: {},
+      aiSummaryLoading: false
     },
     created() {
       // 获取参数
@@ -159,6 +184,8 @@
       this.queryShopById(shopId);
       // 查询优惠券信息
       this.queryVoucher(shopId);
+      // 查询 AI 探店综述
+      this.queryAiSummary(shopId);
     },
     methods: {
       goBack() {
@@ -178,6 +205,18 @@
           this.vouchers = data;
         })
         .catch(this.$message.error)
+      },
+      queryAiSummary(shopId) {
+        this.aiSummaryLoading = true;
+        axios.get("/ai/shop-summary/" + shopId, {timeout: 25000})
+          .then(({data}) => {
+            this.aiSummary = data || {};
+          })
+          .catch(err => {
+            console.log(err);
+            this.aiSummary = {};
+          })
+          .finally(() => this.aiSummaryLoading = false)
       },
       formatTime(v){
         let b = new Date(v.beginTime);

@@ -36,10 +36,32 @@ services:
       RABBITMQ_USER: hmdp
       RABBITMQ_PASSWORD: 123456
       IMAGE_UPLOAD_DIR: /app/data/imgs
+      AI_AGENT_URL: http://agent:8000
     ports:
       - "8081:8081"
     volumes:
       - hmdp_uploads:/app/data/imgs
+    restart: unless-stopped
+
+  agent:
+    build: ./agent
+    container_name: hmdp-agent
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: hmdp
+      MYSQL_USER: hmdp_ai_ro
+      MYSQL_PASSWORD: 123456
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_MODEL: ${AI_MODEL:-gpt-4o-mini}
     restart: unless-stopped
 
   mysql:
@@ -58,6 +80,7 @@ services:
     volumes:
       - hmdp_mysql_data:/var/lib/mysql
       - ./src/main/resources/db/hmdp.sql:/docker-entrypoint-initdb.d/01-hmdp.sql:ro
+      - ./docker/mysql/init/02-ai-readonly-user.sql:/docker-entrypoint-initdb.d/02-ai-readonly-user.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p123456"]
       interval: 10s
