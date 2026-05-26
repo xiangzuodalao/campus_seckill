@@ -2,18 +2,16 @@ package com.hmdp.service.impl;
 
 import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.json.JSON;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import com.github.benmanes.caffeine.cache.Cache;
 import com.hmdp.dto.Result;
 import com.hmdp.entity.RedisData;
 import com.hmdp.entity.Shop;
 import com.hmdp.mapper.ShopMapper;
 import com.hmdp.service.IShopService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.hmdp.utils.RedisConstants;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,17 +38,25 @@ import static com.hmdp.utils.RedisConstants.*;
 public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IShopService {
     @Resource
     private StringRedisTemplate stringRedisTemplate;
+    @Resource
+    private Cache<Long, Shop> shopLocalCache;
+
     @Override
     public Result queryById(Long id) {
+        Shop shop = shopLocalCache.getIfPresent(id);
+        if (shop != null) {
+            return Result.ok(shop);
+        }
         //缓存穿透
         //Shop shop=queryWithPassThrough(id);
         //互斥锁解决缓存击穿
         //Shop shop=queryWithMutex(id);
         //使用逻辑过期解决缓存击穿
-        Shop shop = queryWithLogicalExpire(id);
+        shop = queryWithLogicalExpire(id);
         if (shop == null) {
             return Result.fail("店铺不存在");
         }
+        shopLocalCache.put(id, shop);
         //返回
         return Result.ok(shop);
     }
@@ -65,6 +71,7 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
         updateById(shop);
         //删除缓存
         stringRedisTemplate.delete(CACHE_SHOP_KEY+id);
+        shopLocalCache.invalidate(id);
         return Result.ok();
     }
     private Shop queryWithPassThrough(Long id) {
@@ -222,12 +229,17 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
     public void saveShop2Redis(Long id,Long expireSeconds){
         //查询店铺数据
         Shop shop = getById(id);
+        if (shop == null) {
+            shopLocalCache.invalidate(id);
+            return;
+        }
         //封装逻辑过期时间
         RedisData redisData = new RedisData();
         redisData.setData(shop);
         redisData.setExpireTime(LocalDateTime.now().plusSeconds(expireSeconds));
         //写入Redis
         stringRedisTemplate.opsForValue().set(CACHE_SHOP_KEY+id,JSONUtil.toJsonStr(redisData));
+        shopLocalCache.put(id, shop);
     }
 
     @PostConstruct
