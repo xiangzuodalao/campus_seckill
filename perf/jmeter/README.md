@@ -5,6 +5,7 @@
 - `seckill-voucher-order.jmx`：可直接导入 JMeter 的压测脚本。
 - `data/users.csv`：用户 token 模板。
 - `run-seckill-test.sh`：命令行执行入口。
+- `prepare-resume-seckill-data.sh`：生成大量压测 token，并用 `redis-cli --pipe` 导入 Redis。
 - `sql/check-seckill-consistency.sql`：压测后一致性校验。
 - `sql/reset-seckill-fixture.sql`：专用压测券的数据重置模板。
 
@@ -16,7 +17,7 @@
 curl http://localhost:8081
 ```
 
-准备一个专用压测秒杀券，默认 `voucherId=10`。每轮压测前确认：
+准备一个专用压测秒杀券，默认 `voucherId=5`。每轮压测前确认：
 
 - 秒杀券在有效期内。
 - 初始库存符合本轮场景。
@@ -60,13 +61,14 @@ step-1000    1000 并发，2 分钟
 step-2000    2000 并发，2 分钟
 step-5000    5000 并发，2 分钟
 spike-5000   5000 并发，3 秒启动，1 分钟
+spike-500    500 并发，1 秒启动，30 秒
 spike-10000  10000 并发，3 秒启动，1 分钟
 ```
 
 常用覆盖参数：
 
 ```bash
-VOUCHER_ID=10 \
+VOUCHER_ID=5 \
 HOST=localhost \
 PORT=8081 \
 USERS_CSV=/absolute/path/users.csv \
@@ -121,11 +123,50 @@ bash perf/jmeter/run-seckill-test.sh step-5000
 洪峰场景：
 
 ```bash
+bash perf/jmeter/run-seckill-test.sh spike-500
 bash perf/jmeter/run-seckill-test.sh spike-5000
 bash perf/jmeter/run-seckill-test.sh spike-10000
 ```
 
-## 4. 通过标准
+## 4. 简历数据压测准备
+
+为了避免 `users.csv` 读完后线程提前停止，简历数据压测使用 10 万 token 和 10 万库存：
+
+```bash
+VOUCHER_ID=5 \
+STOCK=100000 \
+USER_COUNT=100000 \
+bash perf/jmeter/prepare-resume-seckill-data.sh
+```
+
+脚本会：
+
+- 生成 `data/users.csv`。
+- 生成 RESP 文件并通过 `redis-cli --pipe` 批量导入登录 token。
+- 重置 `tb_voucher_order`、`tb_seckill_voucher.stock`、`seckill:stock:{voucherId}`、`seckill:begin:{voucherId}`、`seckill:end:{voucherId}` 和 `seckill:order:{voucherId}`。
+- 尝试清空 RabbitMQ 主队列、重试队列和死信队列。
+
+JMeter 默认会断言响应体包含 `"success":true`，避免把 HTTP 200 的业务失败误算成成功。库存耗尽这类正确性场景可关闭该断言：
+
+```bash
+EXPECT_BUSINESS_SUCCESS=false bash perf/jmeter/run-seckill-test.sh spike-500
+```
+
+如果当前用户不能直接执行 Docker，可传入：
+
+```bash
+DOCKER_CMD="sudo docker" bash perf/jmeter/prepare-resume-seckill-data.sh
+```
+
+如果当前 sudo 需要密码且无法交互输入，可临时传入：
+
+```bash
+DOCKER_CMD="sudo docker" \
+DOCKER_SUDO_PASSWORD="your-password" \
+bash perf/jmeter/prepare-resume-seckill-data.sh
+```
+
+## 5. 通过标准
 
 压测后必须同时满足：
 
@@ -138,7 +179,7 @@ bash perf/jmeter/run-seckill-test.sh spike-10000
 
 如果 TPS 不再增长、P95/P99 急剧升高、错误率超过阈值，或 Redis/MySQL/应用 CPU 长时间处于高位，即认为已到达或超过系统拐点。
 
-## 5. 监控建议
+## 6. 监控建议
 
 压测时同步观察：
 

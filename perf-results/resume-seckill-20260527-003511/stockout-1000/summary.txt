@@ -1,0 +1,16 @@
+MQ consume benchmark summary
+HTTP samples: 10000
+HTTP success: 10000
+HTTP duration: 10.031s
+HTTP QPS: 996.91
+MQ avg ack/s: 0.00
+MQ peak ack/s: 0.00
+MQ publish delta: 600
+MQ ack delta: 1000
+MQ effective ack/s: 99.69
+MQ peak ready backlog: 0
+MQ peak unacked: 0
+Retry queue max total: 0
+DLQ max total: 0
+Conclusion: MQ ack/s < HTTP QPS * 0.8, consumers may be under-provisioned; consider spring.rabbitmq.listener.simple.concurrency/max-concurrency.
+Drain: main queue cleared before timeout.

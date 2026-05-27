@@ -1,0 +1,16 @@
+MQ consume benchmark summary
+HTTP samples: 28428
+HTTP success: 28428
+HTTP duration: 30.071s
+HTTP QPS: 945.36
+MQ avg ack/s: 0.00
+MQ peak ack/s: 0.00
+MQ publish delta: 28428
+MQ ack delta: 28428
+MQ effective ack/s: 945.36
+MQ peak ready backlog: 19606
+MQ peak unacked: 800
+Retry queue max total: 0
+DLQ max total: 0
+Conclusion: MQ ack/s is close to HTTP QPS for this run; consumer capacity covered this pressure level.
+Drain: main queue cleared before timeout.

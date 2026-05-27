@@ -29,6 +29,8 @@ spring:
     listener:
       simple:
         acknowledge-mode: manual
+        concurrency: 8
+        max-concurrency: 16
         prefetch: 50
   jackson:
     default-property-inclusion: non_null # JSON处理时忽略非空字段

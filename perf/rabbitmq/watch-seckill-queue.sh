@@ -32,6 +32,11 @@ fetch_queue_json() {
     "$RABBITMQ_API/api/queues/$encoded_vhost/$encoded_queue"
 }
 
+fetch_optional_queue_json() {
+  local queue="$1"
+  fetch_queue_json "$queue" 2>/dev/null || printf '{}'
+}
+
 parse_queue_json() {
   python3 - "$1" <<'PY'
 import json
@@ -76,8 +81,8 @@ while true; do
   timestamp="$(date '+%Y-%m-%dT%H:%M:%S%z')"
 
   main_json="$(fetch_queue_json "$MAIN_QUEUE")"
-  retry_json="$(fetch_queue_json "$RETRY_QUEUE")"
-  dlq_json="$(fetch_queue_json "$DLQ_QUEUE")"
+  retry_json="$(fetch_optional_queue_json "$RETRY_QUEUE")"
+  dlq_json="$(fetch_optional_queue_json "$DLQ_QUEUE")"
 
   read -r main_ready main_unacked main_total main_publish main_deliver main_ack main_publish_count main_deliver_count main_ack_count <<< "$(parse_queue_json "$main_json")"
   read -r retry_ready retry_unacked retry_total retry_publish retry_deliver retry_ack retry_publish_count retry_deliver_count retry_ack_count <<< "$(parse_queue_json "$retry_json")"

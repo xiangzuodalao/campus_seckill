@@ -1,7 +1,7 @@
 -- Destructive test-data reset for a dedicated pressure-test voucher only.
 -- Review table names and IDs before running in any shared environment.
 
-set @voucher_id = 10;
+set @voucher_id = 5;
 set @stock = 1000;
 
 delete from tb_voucher_order
@@ -15,5 +15,5 @@ where voucher_id = @voucher_id;
 
 -- Redis reset must match the application's actual key convention.
 -- Example commands to run in redis-cli if the app uses seckill:stock:{voucherId}:
--- set seckill:stock:10 1000
+-- set seckill:stock:5 1000
 -- del stream.orders

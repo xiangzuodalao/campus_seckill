@@ -1,5 +1,5 @@
 -- Replace @voucher_id before running, or set it in your MySQL client.
-set @voucher_id = 10;
+set @voucher_id = 5;
 
 -- 1. Successful order count for this seckill voucher.
 select count(*) as order_count

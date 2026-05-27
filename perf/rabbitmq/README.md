@@ -46,3 +46,35 @@ spring:
 
 本轮脚本只观测，不自动修改消费者并发。
 
+## 简历数据压测套件
+
+完整执行 RabbitMQ 异步秒杀简历数据压测：
+
+```bash
+VOUCHER_ID=5 \
+JMETER_BIN=jmeter \
+bash perf/rabbitmq/run-resume-seckill-suite.sh
+```
+
+套件会按顺序执行：
+
+```text
+smoke
+step-500
+step-1000
+step-2000
+spike-500
+stockout-1000
+```
+
+每轮都会重新准备 token、库存、Redis 秒杀库存/已购集合/活动时间窗口，并清空 RabbitMQ 主队列、重试队列和死信队列。库存耗尽场景会关闭 JMeter 的业务成功断言，其余场景要求响应体包含 `"success":true`。结果输出到：
+
+```text
+perf-results/resume-seckill-{timestamp}/
+```
+
+报告口径：
+
+- `baseline.txt`：历史 BlockingQueue baseline，平均 `390.15ms`，P95 `582.10ms`，吞吐 `196.72 QPS`。
+- 每个场景下的 `summary.txt`：HTTP QPS、MQ ack/s、队列最大积压和清空结论。
+- JMeter HTML 报告：平均响应时间、P95、P99 和错误率。

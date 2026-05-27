@@ -126,6 +126,19 @@
             <intProp name="Assertion.test_type">8</intProp>
           </ResponseAssertion>
           <hashTree/>
+          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="Business Success Assertion" enabled="true">
+            <stringProp name="cacheKey">seckill-business-success-assertion</stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="parameters"></stringProp>
+            <stringProp name="script">def expectSuccess = props.getProperty('expectBusinessSuccess', 'true').toBoolean()
+def body = prev.getResponseDataAsString()
+if (expectSuccess &amp;&amp; !body.contains('"success":true')) {
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage('Expected business success=true, got: ' + body)
+}</stringProp>
+            <stringProp name="scriptLanguage">groovy</stringProp>
+          </JSR223Assertion>
+          <hashTree/>
           <DurationAssertion guiclass="DurationAssertionGui" testclass="DurationAssertion" testname="Pessimistic Per-request Ceiling" enabled="false">
             <stringProp name="DurationAssertion.duration">${__P(maxSingleRequestMs,5000)}</stringProp>
           </DurationAssertion>

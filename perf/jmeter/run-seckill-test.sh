@@ -14,6 +14,7 @@ PORT="${PORT:-8081}"
 PROTOCOL="${PROTOCOL:-http}"
 VOUCHER_ID="${VOUCHER_ID:-10}"
 AUTH_HEADER="${AUTH_HEADER:-authorization}"
+EXPECT_BUSINESS_SUCCESS="${EXPECT_BUSINESS_SUCCESS:-true}"
 
 case "$SCENARIO" in
   smoke)
@@ -61,6 +62,11 @@ case "$SCENARIO" in
     RAMP_UP="${RAMP_UP:-3}"
     DURATION="${DURATION:-60}"
     ;;
+  spike-500)
+    THREADS="${THREADS:-500}"
+    RAMP_UP="${RAMP_UP:-1}"
+    DURATION="${DURATION:-30}"
+    ;;
   spike-10000)
     THREADS="${THREADS:-10000}"
     RAMP_UP="${RAMP_UP:-3}"
@@ -68,7 +74,7 @@ case "$SCENARIO" in
     ;;
   *)
     echo "Unknown scenario: $SCENARIO" >&2
-    echo "Valid scenarios: smoke, baseline, step-100, step-300, step-500, step-1000, step-2000, step-5000, spike-5000, spike-10000" >&2
+    echo "Valid scenarios: smoke, baseline, step-100, step-300, step-500, step-1000, step-2000, step-5000, spike-500, spike-5000, spike-10000" >&2
     exit 2
     ;;
 esac
@@ -76,6 +82,7 @@ esac
 mkdir -p "$RESULT_DIR"
 
 echo "Running scenario=$SCENARIO threads=$THREADS rampUp=$RAMP_UP duration=$DURATION voucherId=$VOUCHER_ID"
+echo "Business success assertion: $EXPECT_BUSINESS_SUCCESS"
 echo "Results: $RESULT_DIR"
 
 "$JMETER_BIN" -n \
@@ -91,6 +98,7 @@ echo "Results: $RESULT_DIR"
   -Jduration="$DURATION" \
   -JusersCsv="$USERS_CSV" \
   -JauthHeader="$AUTH_HEADER" \
+  -JexpectBusinessSuccess="$EXPECT_BUSINESS_SUCCESS" \
   -JresultsFile="$RESULT_DIR/summary.jtl"
 
 echo "Done. Open $RESULT_DIR/html/index.html for the JMeter dashboard."

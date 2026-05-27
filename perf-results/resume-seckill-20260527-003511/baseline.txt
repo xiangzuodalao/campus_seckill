@@ -1,0 +1,5 @@
+Historical BlockingQueue baseline:
+source=perf-results/jmeter/baseline-20260524-001113
+mean_ms=390.15
+p95_ms=582.10
+throughput_qps=196.72
